@@ -20,7 +20,7 @@ export interface MatrixPosIntf {
 /**
  * Matrix
  */
-export class Matrix<T> {
+export class Matrix<T> implements Iterable<T | undefined> {
   private _cells: T[][];
   private _maxcol: number;
   private _maxrow: number;
@@ -63,6 +63,16 @@ export class Matrix<T> {
    */
   get isInited(): boolean {
     return this._inited;
+  }
+
+  /**
+   * Iterate over cells in row-major order, including unset positions.
+   * Before init() the matrix has no cells to visit.
+   */
+  public *[Symbol.iterator](): IterableIterator<T | undefined> {
+    for (const row of this._cells) {
+      yield* row;
+    }
   }
 
   /**

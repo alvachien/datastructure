@@ -50,6 +50,15 @@ export class Matrix {
         return this._inited;
     }
     /**
+     * Iterate over cells in row-major order, including unset positions.
+     * Before init() the matrix has no cells to visit.
+     */
+    *[Symbol.iterator]() {
+        for (const row of this._cells) {
+            yield* row;
+        }
+    }
+    /**
      * init
      * Initialize the current Matrix
      */

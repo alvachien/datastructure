@@ -18,6 +18,31 @@ describe('Test Matrix', () => {
     _matrix = new Matrix<number>(10, 10);
   });
 
+  it('iterates in row-major order, including unset cells', () => {
+    const matrix = new Matrix<number>(2, 3);
+    expect([...matrix]).toEqual([]);
+    matrix.init();
+    matrix.setElement({ row: 0, column: 0 }, 0);
+    matrix.setElement({ row: 0, column: 2 }, 2);
+    matrix.setElement({ row: 1, column: 0 }, 3);
+    matrix.setElement({ row: 1, column: 2 }, 5);
+
+    expect([...matrix]).toEqual([0, undefined, 2, 3, undefined, 5]);
+  });
+
+  it('keeps simultaneous iterations independent', () => {
+    const matrix = new Matrix<string>(2, 1);
+    matrix.init();
+    matrix.setElement({ row: 0, column: 0 }, 'a');
+    matrix.setElement({ row: 1, column: 0 }, 'b');
+
+    const first = matrix[Symbol.iterator]();
+    expect(first.next().value).toBe('a');
+    expect(Array.from(matrix)).toEqual(['a', 'b']);
+    expect(first.next().value).toBe('b');
+    expect(first.next().done).toBeTrue();
+  });
+
   it("#1. Check init()", () => {
     _matrix.init();
     expect(_matrix).toBeTruthy();
